@@ -36,8 +36,10 @@ def isit_mom(base_path=None, dry_run=False):
     folders = {
         "Python": [".py"],
         "Text files": [".txt", ".pdf"],
-        "Media": [".mp4", ".mkv", ".mp3"],
-        "Images": [".jpg", ".png"]
+        "Documents": [".doc", ".docx", ".xls", ".xlsx", ".csv", ".ppt", ".pptx"],
+        "Media": [".mp4", ".mkv", ".mov", ".mp3", ".wav"],
+        "Images": [".jpg", ".jpeg", ".png", ".gif", ".webp"],
+        "Archives": [".zip", ".7z", ".rar"]
     }
 
     # Create folders if they don’t exist

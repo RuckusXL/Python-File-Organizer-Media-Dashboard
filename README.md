@@ -19,8 +19,10 @@ python fileOrganizer.py --undo                # put the last run's files back
 | --- | --- |
 | Python | .py |
 | Text files | .txt, .pdf |
-| Media | .mp4, .mkv, .mp3 |
-| Images | .jpg, .png |
+| Documents | .doc, .docx, .xls, .xlsx, .csv, .ppt, .pptx |
+| Media | .mp4, .mkv, .mov, .mp3, .wav |
+| Images | .jpg, .jpeg, .png, .gif, .webp |
+| Archives | .zip, .7z, .rar |
 
 Other file types are left where they are. If a file with the same name already exists in the folder, the new one is saved as `name (1).ext`, so nothing is overwritten.
 

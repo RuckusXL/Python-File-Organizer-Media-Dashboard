@@ -109,6 +109,20 @@ class OrganizerTests(unittest.TestCase):
         fileOrganizer.undo()
         self.assertEqual(os.listdir(self.desktop), [])
 
+    def test_new_file_types_go_to_the_right_folder(self):
+        expected = {
+            "resume.docx": "Documents",
+            "budget.xlsx": "Documents",
+            "backup.zip": "Archives",
+            "photo.jpeg": "Images",
+            "clip.mov": "Media",
+        }
+        for name in expected:
+            self.write(name)
+        fileOrganizer.isit_mom()
+        for name, folder in expected.items():
+            self.assertTrue(self.exists(folder, name), name)
+
 
 if __name__ == "__main__":
     unittest.main()
