@@ -47,6 +47,16 @@ class OrganizerTests(unittest.TestCase):
         fileOrganizer.isit_mom()
         self.assertTrue(self.exists("report.xyz"))
 
+    def test_dry_run_changes_nothing(self):
+        self.write("notes.txt")
+        fileOrganizer.isit_mom(dry_run=True)
+        self.assertEqual(os.listdir(self.desktop), ["notes.txt"])
+
+    def test_can_organize_another_folder(self):
+        self.write("Other", "song.mp3")
+        fileOrganizer.isit_mom(os.path.join(self.desktop, "Other"))
+        self.assertTrue(self.exists("Other", "Fake Media", "song.mp3"))
+
 
 if __name__ == "__main__":
     unittest.main()
