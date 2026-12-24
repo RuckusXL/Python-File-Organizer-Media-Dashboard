@@ -17,9 +17,9 @@ python fileOrganizer.py --path "C:\path\to\folder"  # organize another folder
 | Folder | File types |
 | --- | --- |
 | Python | .py |
-| Fake Text files | .txt |
-| Fake Media | .mp4, .mkv, .mp3 |
-| Fake Images | .jpg, .png |
+| Text files | .txt, .pdf |
+| Media | .mp4, .mkv, .mp3 |
+| Images | .jpg, .png |
 
 Other file types are left where they are. If a file with the same name already exists in the folder, the new one is saved as `name (1).ext`, so nothing is overwritten.
 

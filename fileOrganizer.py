@@ -26,9 +26,9 @@ def isit_mom(base_path=None, dry_run=False):
 
     folders = {
         "Python": [".py"],
-        "Fake Text files": [".txt"],
-        "Fake Media": [".mp4", ".mkv", ".mp3"],
-        "Fake Images": [".jpg", ".png"]
+        "Text files": [".txt", ".pdf"],
+        "Media": [".mp4", ".mkv", ".mp3"],
+        "Images": [".jpg", ".png"]
     }
 
     # Create folders if they don’t exist
