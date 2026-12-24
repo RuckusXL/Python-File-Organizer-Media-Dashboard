@@ -4,12 +4,25 @@
 #Day 5 python project.
 #Author: RuckusXL & ChatGPT
 
+import argparse
 import os
 import shutil
 
+#Pick a name that isn't taken yet: notes.txt, notes (1).txt, notes (2).txt ...
+def unique_path(path):
+    base, ext = os.path.splitext(path)
+    new_path = path
+    number = 1
+    while os.path.exists(new_path):
+        new_path = f"{base} ({number}){ext}"
+        number += 1
+    return new_path
+
 #Organize files on the desktop into folders based on their file extensions
-def isit_mom():
-    base_path = os.path.join(os.path.expanduser("~"), "Desktop")
+#Pass a path to organize a different folder, or dry_run=True to preview without moving anything
+def isit_mom(base_path=None, dry_run=False):
+    if base_path is None:
+        base_path = os.path.join(os.path.expanduser("~"), "Desktop")
 
     folders = {
         "Python": [".py"],
@@ -21,19 +34,35 @@ def isit_mom():
     # Create folders if they don’t exist
     for folder in folders:
         folder_path = os.path.join(base_path, folder)
-        if not os.path.exists(folder_path):
+        if not dry_run and not os.path.exists(folder_path):
             os.mkdir(folder_path)
 
     # Loop through files
     for file in os.listdir(base_path):
         file_path = os.path.join(base_path, file)
 
+        # Don't move this script while it's running
+        if os.path.abspath(file_path) == os.path.abspath(__file__):
+            continue
+
         if os.path.isfile(file_path):
             for folder, extensions in folders.items():
-                if file.endswith(tuple(extensions)):
-                    destination = os.path.join(base_path, folder, file)
-                    shutil.move(file_path, destination)
-                    print(f"Moved {file} → {folder}")
+                if file.lower().endswith(tuple(extensions)):
+                    destination = unique_path(os.path.join(base_path, folder, file))
+                    if dry_run:
+                        print(f"Would move {file} → {folder}")
+                    else:
+                        shutil.move(file_path, destination)
+                        print(f"Moved {file} → {folder}")
                     break
 
-isit_mom()
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Sort files into folders by file type.")
+    parser.add_argument("--path", help="folder to organize (default: your Desktop)")
+    parser.add_argument("--dry-run", action="store_true", help="show what would move without moving it")
+    args = parser.parse_args()
+
+    if args.path is not None and not os.path.isdir(args.path):
+        parser.error(f"folder not found: {args.path}")
+
+    isit_mom(args.path, args.dry_run)
