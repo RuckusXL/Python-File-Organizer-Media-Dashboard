@@ -5,8 +5,12 @@
 #Author: RuckusXL & ChatGPT
 
 import argparse
+import json
 import os
 import shutil
+
+#File that remembers what the last run moved
+LOG_NAME = "organizer_log.json"
 
 #Pick a name that isn't taken yet: notes.txt, notes (1).txt, notes (2).txt ...
 def unique_path(path):
@@ -17,6 +21,11 @@ def unique_path(path):
         new_path = f"{base} ({number}){ext}"
         number += 1
     return new_path
+
+#Write the list of moves to the log file
+def save_log(base_path, moves):
+    with open(os.path.join(base_path, LOG_NAME), "w", encoding="utf-8") as f:
+        json.dump(moves, f, indent=4)
 
 #Organize files on the desktop into folders based on their file extensions
 #Pass a path to organize a different folder, or dry_run=True to preview without moving anything
@@ -38,6 +47,7 @@ def isit_mom(base_path=None, dry_run=False):
             os.mkdir(folder_path)
 
     # Loop through files
+    moves = []
     for file in os.listdir(base_path):
         file_path = os.path.join(base_path, file)
 
@@ -53,6 +63,9 @@ def isit_mom(base_path=None, dry_run=False):
                         print(f"Would move {file} -> {folder}")
                     else:
                         shutil.move(file_path, destination)
+                        # Save after every move, so the log is right even if a later move fails
+                        moves.append({"from": os.path.abspath(file_path), "to": os.path.abspath(destination)})
+                        save_log(base_path, moves)
                         print(f"Moved {file} -> {folder}")
                     break
 

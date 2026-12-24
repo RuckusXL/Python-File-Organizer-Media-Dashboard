@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -56,6 +57,20 @@ class OrganizerTests(unittest.TestCase):
         self.write("Other", "song.mp3")
         fileOrganizer.isit_mom(os.path.join(self.desktop, "Other"))
         self.assertTrue(self.exists("Other", "Media", "song.mp3"))
+
+    def test_moves_are_logged(self):
+        self.write("notes.txt")
+        fileOrganizer.isit_mom()
+        self.assertEqual(json.loads(self.read("organizer_log.json")), [{
+            "from": os.path.join(self.desktop, "notes.txt"),
+            "to": os.path.join(self.desktop, "Text files", "notes.txt"),
+        }])
+
+    def test_run_with_nothing_to_move_keeps_the_log(self):
+        self.write("notes.txt")
+        fileOrganizer.isit_mom()
+        fileOrganizer.isit_mom()
+        self.assertEqual(len(json.loads(self.read("organizer_log.json"))), 1)
 
 
 if __name__ == "__main__":
