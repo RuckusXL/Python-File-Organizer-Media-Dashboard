@@ -12,6 +12,7 @@ Requires Python 3. There is nothing else to install.
 python fileOrganizer.py --dry-run             # preview, moves nothing
 python fileOrganizer.py                       # organize your Desktop
 python fileOrganizer.py --path "C:\path\to\folder"  # organize another folder
+python fileOrganizer.py --undo                # put the last run's files back
 ```
 
 | Folder | File types |
@@ -22,6 +23,8 @@ python fileOrganizer.py --path "C:\path\to\folder"  # organize another folder
 | Images | .jpg, .png |
 
 Other file types are left where they are. If a file with the same name already exists in the folder, the new one is saved as `name (1).ext`, so nothing is overwritten.
+
+Each run that moves files saves a list of them to `organizer_log.json` in the organized folder. `--undo` reads that file, so it only reverses the most recent run. If you used `--path`, use the same path when you undo. Add `--dry-run` to preview an undo.
 
 ## Tests
 
