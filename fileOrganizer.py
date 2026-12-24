@@ -69,13 +69,48 @@ def isit_mom(base_path=None, dry_run=False):
                         print(f"Moved {file} -> {folder}")
                     break
 
+#Put the files from the last run back where they came from
+def undo(base_path=None, dry_run=False):
+    if base_path is None:
+        base_path = os.path.join(os.path.expanduser("~"), "Desktop")
+
+    log_path = os.path.join(base_path, LOG_NAME)
+    if not os.path.exists(log_path):
+        print("Nothing to undo")
+        return
+
+    with open(log_path, encoding="utf-8") as f:
+        moves = json.load(f)
+
+    # Go backwards, removing each move from the log once it's undone
+    for move in reversed(moves.copy()):
+        name = os.path.basename(move["to"])
+        if not os.path.exists(move["to"]):
+            print(f"Skipped {name} (it was moved, renamed or deleted)")
+        elif dry_run:
+            print(f"Would move {name} back")
+        else:
+            shutil.move(move["to"], unique_path(move["from"]))
+            print(f"Moved {name} back")
+
+        if not dry_run:
+            moves.remove(move)
+            save_log(base_path, moves)
+
+    if not dry_run:
+        os.remove(log_path)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Sort files into folders by file type.")
     parser.add_argument("--path", help="folder to organize (default: your Desktop)")
     parser.add_argument("--dry-run", action="store_true", help="show what would move without moving it")
+    parser.add_argument("--undo", action="store_true", help="put the files from the last run back")
     args = parser.parse_args()
 
     if args.path is not None and not os.path.isdir(args.path):
         parser.error(f"folder not found: {args.path}")
 
-    isit_mom(args.path, args.dry_run)
+    if args.undo:
+        undo(args.path, args.dry_run)
+    else:
+        isit_mom(args.path, args.dry_run)

@@ -72,6 +72,43 @@ class OrganizerTests(unittest.TestCase):
         fileOrganizer.isit_mom()
         self.assertEqual(len(json.loads(self.read("organizer_log.json"))), 1)
 
+    def test_undo_puts_files_back(self):
+        self.write("notes.txt", text="hello")
+        self.write("song.mp3")
+        fileOrganizer.isit_mom()
+        fileOrganizer.undo()
+        self.assertEqual(self.read("notes.txt"), "hello")
+        self.assertTrue(self.exists("song.mp3"))
+        self.assertFalse(self.exists("organizer_log.json"))
+
+    def test_undo_does_not_overwrite_newer_files(self):
+        self.write("notes.txt", text="old")
+        fileOrganizer.isit_mom()
+        self.write("notes.txt", text="new")
+        fileOrganizer.undo()
+        self.assertEqual(self.read("notes.txt"), "new")
+        self.assertEqual(self.read("notes (1).txt"), "old")
+
+    def test_undo_skips_missing_files(self):
+        self.write("a.txt")
+        self.write("b.txt")
+        fileOrganizer.isit_mom()
+        os.remove(os.path.join(self.desktop, "Text files", "a.txt"))
+        fileOrganizer.undo()
+        self.assertTrue(self.exists("b.txt"))
+        self.assertFalse(self.exists("a.txt"))
+
+    def test_undo_dry_run_changes_nothing(self):
+        self.write("notes.txt")
+        fileOrganizer.isit_mom()
+        fileOrganizer.undo(dry_run=True)
+        self.assertTrue(self.exists("Text files", "notes.txt"))
+        self.assertTrue(self.exists("organizer_log.json"))
+
+    def test_undo_with_no_log_does_nothing(self):
+        fileOrganizer.undo()
+        self.assertEqual(os.listdir(self.desktop), [])
+
 
 if __name__ == "__main__":
     unittest.main()
