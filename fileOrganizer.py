@@ -50,10 +50,10 @@ def isit_mom(base_path=None, dry_run=False):
                 if file.lower().endswith(tuple(extensions)):
                     destination = unique_path(os.path.join(base_path, folder, file))
                     if dry_run:
-                        print(f"Would move {file} → {folder}")
+                        print(f"Would move {file} -> {folder}")
                     else:
                         shutil.move(file_path, destination)
-                        print(f"Moved {file} → {folder}")
+                        print(f"Moved {file} -> {folder}")
                     break
 
 if __name__ == "__main__":
