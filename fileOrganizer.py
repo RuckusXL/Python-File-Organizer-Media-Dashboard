@@ -5,6 +5,7 @@
 #Author: RuckusXL & ChatGPT
 
 import argparse
+import errno
 import json
 import os
 import shutil
@@ -21,6 +22,21 @@ def unique_path(path):
         new_path = f"{base} ({number}){ext}"
         number += 1
     return new_path
+
+#Move one file. Returns False if it can't be moved, for example because another program has it open
+def move_file(source, destination):
+    try:
+        # A rename either works completely or not at all, so a locked file can't end up copied twice
+        try:
+            os.rename(source, destination)
+        except OSError as error:
+            if error.errno != errno.EXDEV:
+                raise
+            shutil.move(source, destination)  # The destination is on a different drive
+    except OSError as error:
+        print(f"Skipped {os.path.basename(source)} ({error.strerror}). Close it if it's open, then try again")
+        return False
+    return True
 
 #Write the list of moves to the log file
 def save_log(base_path, moves):
@@ -63,8 +79,7 @@ def isit_mom(base_path=None, dry_run=False):
                     destination = unique_path(os.path.join(base_path, folder, file))
                     if dry_run:
                         print(f"Would move {file} -> {folder}")
-                    else:
-                        shutil.move(file_path, destination)
+                    elif move_file(file_path, destination):
                         # Save after every move, so the log is right even if a later move fails
                         moves.append({"from": os.path.abspath(file_path), "to": os.path.abspath(destination)})
                         save_log(base_path, moves)

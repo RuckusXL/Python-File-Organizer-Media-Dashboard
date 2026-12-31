@@ -123,6 +123,32 @@ class OrganizerTests(unittest.TestCase):
         for name, folder in expected.items():
             self.assertTrue(self.exists(folder, name), name)
 
+    def test_a_file_that_cannot_be_moved_is_skipped(self):
+        self.write("locked.txt")
+        self.write("song.mp3")
+        real_rename = os.rename
+
+        def rename(source, destination):
+            if source.endswith("locked.txt"):
+                raise PermissionError(13, "Permission denied")
+            real_rename(source, destination)
+
+        with mock.patch("os.rename", side_effect=rename):
+            fileOrganizer.isit_mom()
+
+        self.assertTrue(self.exists("locked.txt"))
+        self.assertFalse(self.exists("Text files", "locked.txt"))
+        self.assertTrue(self.exists("Media", "song.mp3"))
+        self.assertEqual(len(json.loads(self.read("organizer_log.json"))), 1)
+
+    @unittest.skipUnless(os.name == "nt", "only Windows locks open files")
+    def test_a_file_that_is_open_on_windows_is_not_copied(self):
+        self.write("open.txt")
+        with open(os.path.join(self.desktop, "open.txt")):
+            fileOrganizer.isit_mom()
+        self.assertTrue(self.exists("open.txt"))
+        self.assertFalse(self.exists("Text files", "open.txt"))
+
 
 if __name__ == "__main__":
     unittest.main()
