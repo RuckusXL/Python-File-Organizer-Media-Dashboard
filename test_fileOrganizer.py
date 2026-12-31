@@ -149,6 +149,18 @@ class OrganizerTests(unittest.TestCase):
         self.assertTrue(self.exists("open.txt"))
         self.assertFalse(self.exists("Text files", "open.txt"))
 
+    def test_undo_can_be_retried_for_a_file_that_was_in_use(self):
+        self.write("notes.txt")
+        fileOrganizer.isit_mom()
+
+        with mock.patch("os.rename", side_effect=PermissionError(13, "Permission denied")):
+            fileOrganizer.undo()
+        self.assertEqual(len(json.loads(self.read("organizer_log.json"))), 1)
+
+        fileOrganizer.undo()
+        self.assertTrue(self.exists("notes.txt"))
+        self.assertFalse(self.exists("organizer_log.json"))
+
 
 if __name__ == "__main__":
     unittest.main()

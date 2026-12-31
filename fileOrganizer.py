@@ -106,15 +106,16 @@ def undo(base_path=None, dry_run=False):
             print(f"Skipped {name} (it was moved, renamed or deleted)")
         elif dry_run:
             print(f"Would move {name} back")
-        else:
-            shutil.move(move["to"], unique_path(move["from"]))
+        elif move_file(move["to"], unique_path(move["from"])):
             print(f"Moved {name} back")
+        else:
+            continue  # Keep it in the log so --undo can try again
 
         if not dry_run:
             moves.remove(move)
             save_log(base_path, moves)
 
-    if not dry_run:
+    if not dry_run and not moves:
         os.remove(log_path)
 
 if __name__ == "__main__":
